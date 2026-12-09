@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "CompanyProfile": {
+      "title": "CompanyProfile",
+      "description": "Player smartphone company state, branding, finances, R&D unlocks, and market progression",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Google user UID" },
+        "name": { "type": "string", "description": "Company display name (2-40 chars)" },
+        "logoId": { "type": "string", "description": "Selected emblem identifier" },
+        "brandColorHex": { "type": "string", "description": "Selected brand accent hex color" },
+        "focusStrategy": {
+          "type": "string",
+          "enum": ["FLAGSHIP", "CAMERA", "VALUE", "GAMING"],
+          "description": "Company founding strategy"
+        },
+        "cash": { "type": "integer", "description": "Current cash balance in USD" },
+        "totalRevenue": { "type": "integer", "description": "Cumulative company revenue" },
+        "totalProfit": { "type": "integer", "description": "Cumulative net profit" },
+        "fans": { "type": "integer", "description": "Loyal customer fanbase count" },
+        "reputation": { "type": "number", "description": "Brand reputation from 0.0 to 5.0" },
+        "quarter": { "type": "integer", "description": "Current market quarter (1-4)" },
+        "year": { "type": "integer", "description": "Current company year" },
+        "unlockedTechs": { "type": "array", "description": "Bounded list of unlocked R&D tech IDs" },
+        "marketTrend": { "type": "string", "description": "Active market trend key" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "name", "logoId", "brandColorHex", "focusStrategy",
+        "cash", "totalRevenue", "totalProfit", "fans", "reputation",
+        "quarter", "year", "unlockedTechs", "marketTrend", "createdAt", "updatedAt"
+      ]
+    },
+    "PhoneDesign": {
+      "title": "PhoneDesign",
+      "description": "Designed and launched smartphone hardware, OS, features, box packaging, accessories, and sales telemetry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Google user UID" },
+        "companyId": { "type": "string", "description": "Parent company document ID" },
+        "name": { "type": "string", "description": "Phone model name (2-50 chars)" },
+        "tier": { "type": "string", "enum": ["BUDGET", "MIDRANGE", "FLAGSHIP"] },
+        "bodyMaterial": { "type": "string", "enum": ["PLASTIC", "ALUMINUM", "TITANIUM", "CERAMIC"] },
+        "colorId": { "type": "string" },
+        "screenType": { "type": "string" },
+        "refreshRateHz": { "type": "integer" },
+        "cutoutStyle": { "type": "string" },
+        "processorId": { "type": "string" },
+        "ramGb": { "type": "integer" },
+        "storageGb": { "type": "integer" },
+        "cameraId": { "type": "string" },
+        "osId": { "type": "string" },
+        "batteryMah": { "type": "integer" },
+        "chargingWatts": { "type": "integer" },
+        "supports5g": { "type": "boolean" },
+        "waterResistance": { "type": "string", "enum": ["NONE", "IP67", "IP68"] },
+        "wirelessCharging": { "type": "boolean" },
+        "underDisplayFingerprint": { "type": "boolean" },
+        "stereoDolby": { "type": "boolean" },
+        "headphoneJack": { "type": "boolean" },
+        "nfcSupport": { "type": "boolean" },
+        "vaporCooling": { "type": "boolean" },
+        "boxStyle": { "type": "string", "enum": ["ECO", "STANDARD", "MAGNETIC_LUXURY", "COLLECTOR"] },
+        "accCharger": { "type": "boolean" },
+        "accBraidedCable": { "type": "boolean" },
+        "accCase": { "type": "boolean" },
+        "accEarbuds": { "type": "boolean" },
+        "accStickers": { "type": "boolean" },
+        "unitCost": { "type": "integer" },
+        "sellingPrice": { "type": "integer" },
+        "overallScore": { "type": "integer" },
+        "criticSummary": { "type": "string" },
+        "unitsSold": { "type": "integer" },
+        "revenue": { "type": "integer" },
+        "netProfit": { "type": "integer" },
+        "activeOnMarket": { "type": "boolean" },
+        "launchedQuarter": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "companyId", "name", "tier", "bodyMaterial", "colorId",
+        "screenType", "refreshRateHz", "cutoutStyle", "processorId", "ramGb",
+        "storageGb", "cameraId", "osId", "batteryMah", "chargingWatts",
+        "supports5g", "waterResistance", "wirelessCharging", "underDisplayFingerprint",
+        "stereoDolby", "headphoneJack", "nfcSupport", "vaporCooling",
+        "boxStyle", "accCharger", "accBraidedCable", "accCase", "accEarbuds",
+        "accStickers", "unitCost", "sellingPrice", "overallScore", "criticSummary",
+        "unitsSold", "revenue", "netProfit", "activeOnMarket", "launchedQuarter",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/CompanyProfile" },
+      "description": "User-owned smartphone company profile and progression state"
+    },
+    "/users/{userId}/phones/{phoneId}": {
+      "schema": { "$ref": "#/entities/PhoneDesign" },
+      "description": "User-owned smartphone designs and market sales records"
+    }
+  }
+}

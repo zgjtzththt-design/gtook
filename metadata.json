@@ -1,0 +1,6 @@
+{
+  "name": "صانع الهواتف",
+  "description": "لعبة محاكاة شركة هواتف ذكية: أسس شركتك، اختر الشعار، وصمّم هواتفك من المعالج والكاميرا والنظام إلى الشاشة والعلبة والملحقات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

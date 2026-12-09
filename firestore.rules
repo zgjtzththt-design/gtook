@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCompany(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 40 &&
+             data.logoId is string && data.logoId.size() >= 1 && data.logoId.size() <= 30 &&
+             data.brandColorHex is string && data.brandColorHex.size() >= 4 && data.brandColorHex.size() <= 10 &&
+             data.focusStrategy in ['FLAGSHIP', 'CAMERA', 'VALUE', 'GAMING'] &&
+             data.cash is int && data.cash >= 0 && data.cash <= 1000000000000 &&
+             data.totalRevenue is int && data.totalRevenue >= 0 && data.totalRevenue <= 1000000000000 &&
+             data.totalProfit is int && data.totalProfit >= -1000000000 && data.totalProfit <= 1000000000000 &&
+             data.fans is int && data.fans >= 0 && data.fans <= 1000000000000 &&
+             data.reputation is number && data.reputation >= 0.0 && data.reputation <= 5.0 &&
+             data.quarter is int && data.quarter >= 1 && data.quarter <= 4 &&
+             data.year is int && data.year >= 1 && data.year <= 1000 &&
+             data.unlockedTechs is list && data.unlockedTechs.size() <= 30 &&
+             (data.unlockedTechs.size() == 0 || data.unlockedTechs[0] is string) &&
+             data.marketTrend is string && data.marketTrend.size() >= 1 && data.marketTrend.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPhone(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.companyId is string && data.companyId.size() >= 1 && data.companyId.size() <= 64 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 50 &&
+             data.tier in ['BUDGET', 'MIDRANGE', 'FLAGSHIP'] &&
+             data.bodyMaterial in ['PLASTIC', 'ALUMINUM', 'TITANIUM', 'CERAMIC'] &&
+             data.colorId is string && data.colorId.size() >= 1 && data.colorId.size() <= 30 &&
+             data.screenType is string && data.screenType.size() >= 1 && data.screenType.size() <= 30 &&
+             data.refreshRateHz is int && data.refreshRateHz >= 60 && data.refreshRateHz <= 240 &&
+             data.cutoutStyle is string && data.cutoutStyle.size() >= 1 && data.cutoutStyle.size() <= 30 &&
+             data.processorId is string && data.processorId.size() >= 1 && data.processorId.size() <= 40 &&
+             data.ramGb is int && data.ramGb >= 4 && data.ramGb <= 32 &&
+             data.storageGb is int && data.storageGb >= 64 && data.storageGb <= 2048 &&
+             data.cameraId is string && data.cameraId.size() >= 1 && data.cameraId.size() <= 40 &&
+             data.osId is string && data.osId.size() >= 1 && data.osId.size() <= 40 &&
+             data.batteryMah is int && data.batteryMah >= 3000 && data.batteryMah <= 10000 &&
+             data.chargingWatts is int && data.chargingWatts >= 15 && data.chargingWatts <= 240 &&
+             data.supports5g is bool &&
+             data.waterResistance in ['NONE', 'IP67', 'IP68'] &&
+             data.wirelessCharging is bool &&
+             data.underDisplayFingerprint is bool &&
+             data.stereoDolby is bool &&
+             data.headphoneJack is bool &&
+             data.nfcSupport is bool &&
+             data.vaporCooling is bool &&
+             data.boxStyle in ['ECO', 'STANDARD', 'MAGNETIC_LUXURY', 'COLLECTOR'] &&
+             data.accCharger is bool &&
+             data.accBraidedCable is bool &&
+             data.accCase is bool &&
+             data.accEarbuds is bool &&
+             data.accStickers is bool &&
+             data.unitCost is int && data.unitCost >= 10 && data.unitCost <= 5000 &&
+             data.sellingPrice is int && data.sellingPrice >= 50 && data.sellingPrice <= 10000 &&
+             data.overallScore is int && data.overallScore >= 1 && data.overallScore <= 100 &&
+             data.criticSummary is string && data.criticSummary.size() <= 300 &&
+             data.unitsSold is int && data.unitsSold >= 0 && data.unitsSold <= 1000000000 &&
+             data.revenue is int && data.revenue >= 0 && data.revenue <= 1000000000000 &&
+             data.netProfit is int && data.netProfit >= -1000000000 && data.netProfit <= 1000000000000 &&
+             data.activeOnMarket is bool &&
+             data.launchedQuarter is int && data.launchedQuarter >= 1 && data.launchedQuarter <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/companies/{companyId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(companyId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(companyId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'logoId', 'brandColorHex', 'focusStrategy',
+                         'cash', 'totalRevenue', 'totalProfit', 'fans', 'reputation',
+                         'quarter', 'year', 'unlockedTechs', 'marketTrend', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'logoId', 'brandColorHex', 'focusStrategy',
+                         'cash', 'totalRevenue', 'totalProfit', 'fans', 'reputation',
+                         'quarter', 'year', 'unlockedTechs', 'marketTrend', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCompany(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(companyId) &&
+                       isValidCompany(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Market simulation or R&D unlock
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'cash', 'totalRevenue', 'totalProfit', 'fans', 'reputation',
+                           'quarter', 'year', 'unlockedTechs', 'marketTrend', 'updatedAt'
+                         ]) ||
+                         // Action: Brand identity update
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'logoId', 'brandColorHex', 'focusStrategy', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(companyId);
+    }
+
+    match /users/{userId}/phones/{phoneId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(phoneId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(phoneId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'companyId', 'name', 'tier', 'bodyMaterial', 'colorId',
+                         'screenType', 'refreshRateHz', 'cutoutStyle', 'processorId', 'ramGb',
+                         'storageGb', 'cameraId', 'osId', 'batteryMah', 'chargingWatts',
+                         'supports5g', 'waterResistance', 'wirelessCharging', 'underDisplayFingerprint',
+                         'stereoDolby', 'headphoneJack', 'nfcSupport', 'vaporCooling',
+                         'boxStyle', 'accCharger', 'accBraidedCable', 'accCase', 'accEarbuds',
+                         'accStickers', 'unitCost', 'sellingPrice', 'overallScore', 'criticSummary',
+                         'unitsSold', 'revenue', 'netProfit', 'activeOnMarket', 'launchedQuarter',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'companyId', 'name', 'tier', 'bodyMaterial', 'colorId',
+                         'screenType', 'refreshRateHz', 'cutoutStyle', 'processorId', 'ramGb',
+                         'storageGb', 'cameraId', 'osId', 'batteryMah', 'chargingWatts',
+                         'supports5g', 'waterResistance', 'wirelessCharging', 'underDisplayFingerprint',
+                         'stereoDolby', 'headphoneJack', 'nfcSupport', 'vaporCooling',
+                         'boxStyle', 'accCharger', 'accBraidedCable', 'accCase', 'accEarbuds',
+                         'accStickers', 'unitCost', 'sellingPrice', 'overallScore', 'criticSummary',
+                         'unitsSold', 'revenue', 'netProfit', 'activeOnMarket', 'launchedQuarter',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPhone(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(phoneId) &&
+                       isValidPhone(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().companyId == existing().companyId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action: Quarter sales simulation update
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'unitsSold', 'revenue', 'netProfit', 'activeOnMarket', 'updatedAt'
+                         ]) ||
+                         // Action: Price adjustment or market status toggle
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'sellingPrice', 'activeOnMarket', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(phoneId);
+    }
+  }
+}
